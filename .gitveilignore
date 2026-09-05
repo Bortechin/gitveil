@@ -1,0 +1,4 @@
+# Gitveil internal test suites and demo fixture files
+**/__tests__/**
+examples/vulnerable-demo/**
+apps/web/src/lib/sample-report.ts

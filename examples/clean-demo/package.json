@@ -1,0 +1,10 @@
+{
+  "name": "clean-demo",
+  "version": "1.0.0",
+  "description": "Example clean repository for Gitveil scanner",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {}
+}

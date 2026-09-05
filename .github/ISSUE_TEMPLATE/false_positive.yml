@@ -1,0 +1,47 @@
+name: False Positive Report
+description: Report a safe or benign string that was incorrectly flagged as a secret
+title: "[False Positive]: "
+labels: ["false-positive", "rules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### ⚠️ CRITICAL PRIVACY NOTICE
+        **Do not include real credentials, tokens or private keys.**
+        Always sanitize your examples or use synthetic mock strings. Never share production secrets on GitHub.
+
+  - type: input
+    id: rule-id
+    attributes:
+      label: Rule ID
+      description: Which Gitveil rule triggered the false positive? (e.g. `generic-bearer-token`, `hardcoded-password`)
+      placeholder: e.g. hardcoded-password
+    validations:
+      required: true
+
+  - type: textarea
+    id: sanitized-example
+    attributes:
+      label: Sanitized Example Snippet
+      description: Provide an anonymized code snippet that triggers the false positive. Remember: DO NOT include real keys!
+      placeholder: |
+        const mockAuth = "benign_safe_non_secret_value_1234567890";
+    validations:
+      required: true
+
+  - type: textarea
+    id: why-benign
+    attributes:
+      label: Why is this safe?
+      description: Explain why this pattern is safe and should not be flagged.
+    validations:
+      required: true
+
+  - type: input
+    id: gitveil-version
+    attributes:
+      label: Gitveil Version
+      description: Run `gitveil --version` and paste the output.
+      placeholder: 1.0.0
+    validations:
+      required: true

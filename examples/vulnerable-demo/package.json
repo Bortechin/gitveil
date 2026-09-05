@@ -1,0 +1,6 @@
+{
+  "name": "vulnerable-demo",
+  "version": "1.0.0",
+  "description": "Vulnerable demo repository containing intentionally fake test fixtures for Gitveil testing",
+  "private": true
+}

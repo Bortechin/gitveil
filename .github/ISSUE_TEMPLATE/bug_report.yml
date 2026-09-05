@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a runtime error, scanner failure, or CLI issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue in Gitveil! Please do not post real credentials anywhere in your report.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the problem is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: What commands were run?
+      placeholder: |
+        1. Run `gitveil scan --staged`
+        2. See error ...
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Operating System & Node Version
+      placeholder: Windows 11, Node v22.0.0
+    validations:
+      required: true
