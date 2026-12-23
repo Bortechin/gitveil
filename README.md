@@ -3,7 +3,7 @@
 **Scan before you push.**  
 *Catch what shouldn't leave your machine.*
 
-[![CI](https://github.com/gitveil/gitveil/actions/workflows/ci.yml/badge.svg)](https://github.com/gitveil/gitveil/actions)
+[![CI](https://github.com/Bortechin/gitveil/actions/workflows/ci.yml/badge.svg)](https://github.com/Bortechin/gitveil/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![npm version](https://img.shields.io/badge/npm-v1.0.0-cb3837.svg)](https://www.npmjs.com/package/gitveil)
 
