@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 664" width="720" height="664" role="img" aria-label="gitveil stops a commit">
+<rect width="720" height="664" rx="14" fill="#1d0c33"/>
+<path d="M0 14A14 14 0 0 1 14 0H706A14 14 0 0 1 720 14V38H0Z" fill="#2a1145"/>
+<circle cx="24" cy="19" r="6" fill="#d9463c"/><circle cx="44" cy="19" r="6" fill="#ffc861"/><circle cx="64" cy="19" r="6" fill="#6fcf97"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="14">
+<text x="360" y="24" fill="#a493bd" font-size="13" text-anchor="middle">my-app</text>
+<text x="26.0" y="72" fill="#ffb347" textLength="8.4" xml:space="preserve">$</text><text x="42.8" y="72" fill="#fff1dc" textLength="201.6" xml:space="preserve">git commit -m &quot;add chat&quot;</text>
+<text x="26.0" y="93" fill="#ffb347" font-weight="700" textLength="58.8" xml:space="preserve">Gitveil</text>
+<text x="26.0" y="114" fill="#a493bd" textLength="176.4" xml:space="preserve">Scan before you push.</text>
+<text x="26.0" y="156" fill="#7ee0a1" textLength="142.8" xml:space="preserve">✓ 2 files scanned</text>
+<text x="26.0" y="198" fill="#fff1dc" font-weight="700" textLength="67.2" xml:space="preserve">Findings</text>
+<text x="26.0" y="240" fill="#ff7b72" textLength="33.6" xml:space="preserve">HIGH</text>
+<text x="42.8" y="261" fill="#fff1dc" font-weight="700" textLength="75.6" xml:space="preserve">src/ai.ts</text><text x="118.4" y="261" fill="#fff1dc" textLength="42.0" xml:space="preserve">:4:12</text>
+<text x="42.8" y="282" fill="#fff1dc" textLength="193.2" xml:space="preserve">OpenAI API key detected</text>
+<text x="42.8" y="303" fill="#fff1dc" textLength="50.4" xml:space="preserve">value:</text><text x="101.6" y="303" fill="#ffc861" textLength="470.4" xml:space="preserve">sk-proj-1U••••••••••••••••••••••••••••••••••••••••••wMAn</text>
+<text x="26.0" y="345" fill="#ffc861" textLength="50.4" xml:space="preserve">MEDIUM</text>
+<text x="42.8" y="366" fill="#fff1dc" font-weight="700" textLength="33.6" xml:space="preserve">.env</text><text x="76.4" y="366" fill="#fff1dc" textLength="33.6" xml:space="preserve">:1:1</text>
+<text x="42.8" y="387" fill="#fff1dc" textLength="462.0" xml:space="preserve">Sensitive environment configuration file detected: .env</text>
+<text x="26.0" y="429" fill="#a493bd" textLength="201.6" xml:space="preserve">────────────────────────</text>
+<text x="26.0" y="471" fill="#fff1dc" textLength="84.0" xml:space="preserve">2 findings</text>
+<text x="26.0" y="492" fill="#ff7b72" textLength="50.4" xml:space="preserve">1 high</text>
+<text x="26.0" y="513" fill="#ffc861" textLength="67.2" xml:space="preserve">1 medium</text>
+<text x="26.0" y="555" fill="#fff1dc" textLength="168.0" xml:space="preserve">Risk Score: 57 / 100</text>
+<text x="26.0" y="576" fill="#fff1dc" textLength="58.8" xml:space="preserve">Status:</text><text x="93.2" y="576" fill="#ff7b72" textLength="327.6" xml:space="preserve">High risk (Review &amp; rotate credentials)</text>
+<text x="26.0" y="597" fill="#a493bd" textLength="151.2" xml:space="preserve">Completed in 398ms</text>
+<text x="26.0" y="639" fill="#fff1dc" textLength="579.6" xml:space="preserve">Gitveil stopped this commit. Fix the findings above and commit again.</text>
+</g>
+</svg>

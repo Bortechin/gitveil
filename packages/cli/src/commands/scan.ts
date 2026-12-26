@@ -23,6 +23,10 @@ export async function handleScan(
   const scanner = new GitveilScanner();
 
   try {
+    if (options.format && !["terminal", "json", "sarif"].includes(options.format)) {
+      throw new Error(`Unknown format "${options.format}". Use one of: terminal, json, sarif`);
+    }
+
     const result = await scanner.scan({
       targetPath,
       staged: options.staged,

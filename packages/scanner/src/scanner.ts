@@ -14,20 +14,21 @@ import {
   ScanReport,
   ScanSummary,
   Severity,
+  SEVERITY_ORDER,
   TOOL_NAME,
   VERSION
 } from "@gitveil/shared";
 import { defaultRuleRegistry } from "@gitveil/rules";
-import { walkRepository } from "./file-walker.js";
+import { buildStagedIgnoreFilter, walkRepository } from "./file-walker.js";
 import {
   getGitRoot,
   getStagedFileContent,
   getStagedFileList,
   isGitRepository
 } from "./git.js";
-import { loadConfig } from "./config.js";
+import { isValidThreshold, loadConfig, VALID_THRESHOLDS } from "./config.js";
 import { loadBaseline } from "./baseline.js";
-import { isBinaryFile } from "./binary.js";
+import { decodeText, isBinaryBuffer } from "./binary.js";
 
 export interface ScanOptions {
   targetPath?: string;
@@ -44,6 +45,31 @@ export interface ScanExecutionResult {
   report: ScanReport;
   blockingFindingsCount: number;
   exitCode: number;
+}
+
+const GENERIC_RULES = new Set(["generic-bearer-token", "hardcoded-password", "high-entropy-secret"]);
+const WHOLE_FILE_RULES = new Set(["env-file", "credential-file"]);
+
+function dropDuplicateCandidates(candidates: FindingCandidate[]): FindingCandidate[] {
+  return candidates.filter((candidate, index) => {
+    if (!GENERIC_RULES.has(candidate.ruleId)) return true;
+    return !candidates.some(
+      (other, otherIndex) =>
+        other.line === candidate.line &&
+        !WHOLE_FILE_RULES.has(other.ruleId) &&
+        (!GENERIC_RULES.has(other.ruleId) || otherIndex < index) &&
+        isSeverityAtOrAbove(other.severity, candidate.severity) &&
+        (other.rawSecret.includes(candidate.rawSecret) ||
+          candidate.rawSecret.includes(other.rawSecret))
+    );
+  });
+}
+
+function createPreview(candidate: FindingCandidate): string {
+  if (WHOLE_FILE_RULES.has(candidate.ruleId)) return "";
+  return candidate.category === "path"
+    ? redactPath(candidate.rawSecret)
+    : redactSecret(candidate.rawSecret);
 }
 
 export class GitveilScanner {
@@ -66,6 +92,9 @@ export class GitveilScanner {
 
     const failOn: Severity | "never" =
       options.failOn ?? config.severityThreshold ?? "high";
+    if (!isValidThreshold(failOn)) {
+      throw new Error(`Unknown severity "${failOn}". Use one of: ${VALID_THRESHOLDS.join(", ")}`);
+    }
     const maxFileSize =
       options.maxFileSize ?? config.maxFileSize ?? DEFAULT_MAX_FILE_SIZE;
     const includeIgnored = options.includeIgnored ?? config.includeIgnored ?? false;
@@ -104,6 +133,9 @@ export class GitveilScanner {
 
       const gitRoot = await getGitRoot(resolvedTarget);
       const stagedFiles = await getStagedFileList(gitRoot);
+      const stagedIgnore = includeIgnored
+        ? null
+        : await buildStagedIgnoreFilter(resolvedTarget, config.ignore);
 
       for (const relPath of stagedFiles) {
         const fullPath = path.join(gitRoot, relPath);
@@ -115,35 +147,29 @@ export class GitveilScanner {
 
         const normalizedRel = normalizePath(path.relative(resolvedTarget, fullPath));
 
-        const content = await getStagedFileContent(gitRoot, relPath);
-        if (content === null) {
+        if (stagedIgnore?.ignores(normalizedRel)) {
+          filesIgnored++;
           continue;
         }
 
-        const buffer = Buffer.from(content, "utf8");
+        const buffer = await getStagedFileContent(gitRoot, relPath);
+        if (buffer === null) {
+          throw new Error(`Could not read the staged version of ${relPath}.`);
+        }
+
         if (buffer.length > maxFileSize) {
           filesIgnored++;
           continue;
         }
 
-        let isBinary = false;
-        try {
-          const slice = buffer.subarray(0, 1024);
-          if (slice.includes(0)) {
-            isBinary = true;
-          }
-        } catch {
-          isBinary = false;
-        }
-
-        if (isBinary) {
+        if (isBinaryBuffer(buffer)) {
           binaryFilesSkipped++;
           continue;
         }
 
         itemsToScan.push({
           relativePath: normalizedRel,
-          content,
+          content: decodeText(buffer),
           fileSize: buffer.length
         });
       }
@@ -160,7 +186,7 @@ export class GitveilScanner {
 
       for (const file of walkResult.scannableFiles) {
         try {
-          const content = await fs.readFile(file.absolutePath, "utf8");
+          const content = decodeText(await fs.readFile(file.absolutePath));
           itemsToScan.push({
             relativePath: file.relativePath,
             content,
@@ -196,60 +222,59 @@ export class GitveilScanner {
         isStaged: options.staged
       };
 
-      for (const rule of activeRules) {
-        let candidates: FindingCandidate[] = [];
+      const candidates = activeRules.flatMap((rule) => {
         try {
-          candidates = rule.scan(ruleContext);
+          return rule.scan(ruleContext);
         } catch {
+          return [];
+        }
+      });
+
+      for (const candidate of dropDuplicateCandidates(candidates)) {
+        const fingerprint = computeFingerprint(
+          candidate.ruleId,
+          item.relativePath,
+          candidate.rawSecret,
+          candidate.line
+        );
+
+        if (allowlistSet.has(fingerprint) || baselineFingerprints.has(fingerprint)) {
           continue;
         }
 
-        for (const candidate of candidates) {
-          const fingerprint = computeFingerprint(
-            candidate.ruleId,
-            item.relativePath,
-            candidate.rawSecret,
-            candidate.line
-          );
+        const finding: Finding = {
+          id: fingerprint.slice(0, 10),
+          ruleId: candidate.ruleId,
+          ruleName: candidate.ruleName,
+          category: candidate.category,
+          severity: candidate.severity,
+          message: candidate.message,
+          file: item.relativePath,
+          line: candidate.line,
+          column: candidate.column,
+          endLine: candidate.endLine,
+          endColumn: candidate.endColumn,
+          preview: createPreview(candidate),
+          fingerprint,
+          description: candidate.description,
+          remediation: candidate.remediation
+        };
 
-          if (allowlistSet.has(fingerprint) || baselineFingerprints.has(fingerprint)) {
-            continue;
-          }
+        findings.push(finding);
+        countsBySeverity[finding.severity]++;
 
-          const preview =
-            candidate.category === "path"
-              ? redactPath(candidate.rawSecret)
-              : redactSecret(candidate.rawSecret);
-
-          const findingId = fingerprint.slice(0, 10);
-
-          const finding: Finding = {
-            id: findingId,
-            ruleId: candidate.ruleId,
-            ruleName: candidate.ruleName,
-            category: candidate.category,
-            severity: candidate.severity,
-            message: candidate.message,
-            file: item.relativePath,
-            line: candidate.line,
-            column: candidate.column,
-            endLine: candidate.endLine,
-            endColumn: candidate.endColumn,
-            preview,
-            fingerprint,
-            description: candidate.description,
-            remediation: candidate.remediation
-          };
-
-          findings.push(finding);
-          countsBySeverity[finding.severity]++;
-
-          if (isSeverityAtOrAbove(finding.severity, failOn)) {
-            blockingCount++;
-          }
+        if (isSeverityAtOrAbove(finding.severity, failOn)) {
+          blockingCount++;
         }
       }
     }
+
+    findings.sort(
+      (a, b) =>
+        SEVERITY_ORDER[b.severity] - SEVERITY_ORDER[a.severity] ||
+        a.file.localeCompare(b.file) ||
+        a.line - b.line
+    );
 
     const durationMs = Date.now() - startTime;
     const { riskScore, riskLevel } = calculateRiskScore(

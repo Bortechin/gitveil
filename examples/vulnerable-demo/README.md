@@ -5,5 +5,5 @@
 Test Gitveil against this directory:
 
 ```bash
-gitveil scan ./examples/vulnerable-demo
+node bin/gitveil.mjs scan ./examples/vulnerable-demo
 ```

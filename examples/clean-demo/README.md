@@ -5,7 +5,7 @@ This example project contains clean, production-ready code with no hardcoded sec
 Run Gitveil on this directory:
 
 ```bash
-gitveil scan ./examples/clean-demo
+node bin/gitveil.mjs scan ./examples/clean-demo
 ```
 
 Expected result:

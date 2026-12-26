@@ -1,6 +1,6 @@
 # Gitveil Rules Catalog
 
-Gitveil includes a curated suite of detection rules designed for low false-positive rates, high precision, and actionable explanations.
+gitveil has 16 rules. Turn one off with `disabledRules` in `gitveil.config.json`.
 
 | Rule ID | Category | Severity | Description |
 | :--- | :--- | :--- | :--- |
@@ -25,10 +25,10 @@ Gitveil includes a curated suite of detection rules designed for low false-posit
 
 ## Detailed Rule Explanations
 
-You can query full descriptions and remediation recommendations from the CLI:
+Every rule can explain itself:
 
 ```bash
-gitveil explain <rule-id>
+npx -y github:Bortechin/gitveil explain <rule-id>
 ```
 
 ### Example: `private-key`

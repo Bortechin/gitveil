@@ -1,78 +1,53 @@
-# Continuous Integration (CI/CD) Guide
+# GitHub Actions
 
-Gitveil is designed to run seamlessly in CI environments with deterministic exit codes, quiet modes, and SARIF output for GitHub Code Scanning.
-
----
-
-## 1. Exit Codes
-
-| Exit Code | Meaning | Behavior |
-| :--- | :--- | :--- |
-| `0` | Clean | No findings detected, or findings are below the `--fail-on` threshold. |
-| `1` | Blocking Findings | One or more findings met or exceeded the `--fail-on` threshold. |
-| `2` | Runtime Error | Configuration error, invalid path, or missing Git repository for `--staged`. |
-
----
-
-## 2. GitHub Actions Integration
-
-Create `.github/workflows/gitveil.yml`:
+Fail a pull request when it contains a secret:
 
 ```yaml
-name: Gitveil Security Scan
+name: gitveil
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+on: [push, pull_request]
 
 jobs:
-  security-scan:
+  scan:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Run Gitveil
-        run: npx gitveil scan --fail-on high
+          node-version: 24
+      - run: npx -y github:Bortechin/gitveil scan --fail-on high
 ```
 
----
+To make sure the scanner never changes without you noticing, add a commit hash: `github:Bortechin/gitveil#<commit>`.
 
-## 3. GitHub Code Scanning (SARIF)
-
-Gitveil can output standard SARIF 2.1.0 documents directly into GitHub's Security tab:
+## Findings in the Security tab
 
 ```yaml
-name: Gitveil SARIF
+name: gitveil
 
-on:
-  pull_request:
+on: [pull_request]
 
 jobs:
   scan:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       security-events: write
-
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Generate SARIF
-        run: npx gitveil scan --format sarif --output gitveil.sarif || true
-
-      - name: Upload SARIF to GitHub Code Scanning
-        uses: github/codeql-action/upload-sarif@v3
+          node-version: 24
+      - run: npx -y github:Bortechin/gitveil scan --format sarif --output gitveil.sarif --fail-on never
+      - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: gitveil.sarif
 ```
+
+## Exit codes
+
+| Code | Meaning |
+| :--- | :--- |
+| `0` | Nothing at or above the `--fail-on` severity |
+| `1` | At least one finding at or above it |
+| `2` | The scan could not run: wrong option, broken config file, not a Git repository |

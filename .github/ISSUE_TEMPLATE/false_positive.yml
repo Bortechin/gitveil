@@ -42,6 +42,6 @@ body:
     attributes:
       label: Gitveil Version
       description: Run `gitveil --version` and paste the output.
-      placeholder: 1.0.0
+      placeholder: 1.1.0
     validations:
       required: true

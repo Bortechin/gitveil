@@ -1,4 +1,4 @@
-import { Finding, ScanReport, Severity, VERSION } from "@gitveil/shared";
+import { Finding, REPOSITORY_URL, ScanReport, Severity, VERSION } from "@gitveil/shared";
 import { ALL_RULES } from "@gitveil/rules";
 
 export interface SarifOutput {
@@ -120,7 +120,7 @@ export function generateSarifReport(report: ScanReport): SarifOutput {
           driver: {
             name: "Gitveil",
             version: VERSION,
-            informationUri: "https://github.com/gitveil/gitveil",
+            informationUri: REPOSITORY_URL,
             rules: sarifRules
           }
         },

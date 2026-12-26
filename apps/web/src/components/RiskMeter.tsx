@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { HelpCircle, AlertTriangle, ShieldCheck, Info } from "lucide-react";
-import { RiskLevel } from "@gitveil/shared";
+import type { RiskLevel } from "@gitveil/shared";
 import { Language, translations } from "../lib/i18n";
 
 interface RiskMeterProps {

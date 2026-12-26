@@ -1,29 +1,45 @@
 {
-  "name": "gitveil-monorepo",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Local-first secret and privacy scanner for Git repositories.",
-  "workspaces": [
-    "packages/*",
-    "apps/*"
+  "name": "gitveil",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "Local secret and privacy scanner for Git. Stops keys, passwords and private files before they are committed.",
+  "bin": {
+    "gitveil": "bin/gitveil.mjs"
+  },
+  "files": [
+    "bin"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run typecheck",
+    "bundle": "node scripts/bundle.mjs",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "gitveil": "node packages/cli/bin/gitveil.js"
+    "gitveil": "node bin/gitveil.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
+    "commander": "^12.1.0",
+    "esbuild": "^0.21.5",
+    "ignore": "^7.0.3",
+    "picocolors": "^1.1.1",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   },
   "engines": {
     "node": ">=20.0.0"
   },
-  "author": "Gitveil Contributors",
+  "keywords": [
+    "security",
+    "git",
+    "secret-scanner",
+    "pre-commit",
+    "cli",
+    "privacy"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bortechin/gitveil.git"
+  },
+  "author": "Bortechin",
   "license": "MIT"
 }

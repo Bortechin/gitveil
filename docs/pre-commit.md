@@ -1,57 +1,30 @@
-# Git Pre-Commit Hook Integration
-
-Gitveil can run automatically as a Git `pre-commit` hook to block commits before secrets leave your workstation.
-
----
-
-## 1. Installation
-
-Inside your Git repository, run:
+# The commit hook
 
 ```bash
-gitveil install
+npx -y github:Bortechin/gitveil install
 ```
 
-You can customize the blocking severity threshold:
+`install` does two things in the current repository:
+
+1. Copies the scanner, a single file, to `.git/gitveil/gitveil.mjs`.
+2. Adds a block to the `pre-commit` hook that runs this copy on the staged files.
+
+Nothing is looked up on npm or downloaded when you commit. The copy changes only when you run `install` again, which is also how you update it.
+
+## With hooks you already have
+
+- The block goes to the top of an existing shell hook, so a hook that ends with `exit 0` cannot skip it. The rest of the file stays as it is.
+- With Husky the block goes into `.husky/pre-commit`. That file is shared through the repository, the scanner copy is not: everyone runs `install` once. Until then the hook prints that the commit was not scanned.
+- A hook written in another language is left alone and `install` stops with an error.
+- If `core.hooksPath` points to a folder outside the repository, `install` stops too, because that folder is shared by your other projects.
+
+## What is scanned
+
+The staged version of each file, not the one on disk. Files matching `.gitveilignore` or `ignore` in `gitveil.config.json` are skipped. Files you add with `git add -f` are scanned even if `.gitignore` lists them.
+
+## Change the limit or remove it
 
 ```bash
-gitveil install --fail-on critical
-```
-
-This writes the hook configuration to `.git/hooks/pre-commit` and marks it executable.
-
----
-
-## 2. Safe Hook Management
-
-Gitveil **never overwrites** existing hooks blindly. It isolates its logic inside clear boundary markers:
-
-```sh
-# BEGIN GITVEIL HOOK
-if command -v gitveil >/dev/null 2>&1; then
-  gitveil scan --staged --fail-on high
-elif command -v npx >/dev/null 2>&1; then
-  npx --yes gitveil scan --staged --fail-on high
-...
-# END GITVEIL HOOK
-```
-
-If your project already uses Husky, Lefthook, or a custom pre-commit script, Gitveil safely appends its check without disrupting your workflow.
-
----
-
-## 3. Staged-Only Inspection
-
-During a pre-commit check, Gitveil executes with `--staged`.
-
-Instead of scanning your entire working tree, it queries the **Git Index** directly (`git show :<path>`). This ensures that unstaged edits on disk do not cause false positives or obscure what is actually being committed.
-
----
-
-## 4. Uninstallation
-
-To safely remove Gitveil's pre-commit hook without affecting other scripts:
-
-```bash
-gitveil uninstall
+npx -y github:Bortechin/gitveil install --fail-on medium
+npx -y github:Bortechin/gitveil uninstall
 ```

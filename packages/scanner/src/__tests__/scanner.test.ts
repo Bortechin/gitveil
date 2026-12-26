@@ -142,4 +142,21 @@ describe("GitveilScanner Engine", () => {
     expect(sarif.runs[0].results[0].ruleId).toBe("github-token");
     expect(sarif.runs[0].results[0].level).toBe("error");
   });
+
+  it("reports one finding per secret and puts the most severe first", async () => {
+    await fs.writeFile(path.join(tempDir, ".env"), "PORT=3000\n");
+    await fs.writeFile(
+      path.join(tempDir, "ai.ts"),
+      `const cfg = { apiKey: "sk-proj-${"aB3dE5gH7jK9mN1pQ2rS4tU6"}", password: "correct-horse-battery" };\n`
+    );
+
+    const { report } = await new GitveilScanner().scan({ targetPath: tempDir });
+    expect(report.findings.map((f) => f.ruleId).sort()).toEqual([
+      "env-file",
+      "hardcoded-password",
+      "openai-api-key"
+    ]);
+    expect(report.findings.at(-1)?.ruleId).toBe("env-file");
+    expect(report.findings.at(-1)?.preview).toBe("");
+  });
 });

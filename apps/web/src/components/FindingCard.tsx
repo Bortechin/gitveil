@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Copy, Check, FileText, AlertTriangle, ShieldAlert } from "lucide-react";
-import { Finding, Severity } from "@gitveil/shared";
+import type { Finding, Severity } from "@gitveil/shared";
 import { Language, translations } from "../lib/i18n";
 
 interface FindingCardProps {

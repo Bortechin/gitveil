@@ -2,7 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { CONFIG_FILE_NAME, GitveilConfig, Severity } from "@gitveil/shared";
 
-const VALID_SEVERITIES = new Set(["critical", "high", "medium", "low", "info", "never"]);
+export const VALID_THRESHOLDS = ["critical", "high", "medium", "low", "info", "never"] as const;
+
+export function isValidThreshold(value: unknown): value is Severity | "never" {
+  return (VALID_THRESHOLDS as readonly unknown[]).includes(value);
+}
 
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -20,15 +24,12 @@ export function validateConfig(raw: unknown): GitveilConfig {
   const config: GitveilConfig = {};
 
   if (obj.severityThreshold !== undefined) {
-    if (
-      typeof obj.severityThreshold !== "string" ||
-      !VALID_SEVERITIES.has(obj.severityThreshold)
-    ) {
+    if (!isValidThreshold(obj.severityThreshold)) {
       throw new ConfigError(
         `Invalid severityThreshold: "${obj.severityThreshold}". Must be one of: critical, high, medium, low, info, never.`
       );
     }
-    config.severityThreshold = obj.severityThreshold as Severity | "never";
+    config.severityThreshold = obj.severityThreshold;
   }
 
   if (obj.maxFileSize !== undefined) {

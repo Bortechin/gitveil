@@ -25,8 +25,7 @@ export function createCli(): Command {
     .option("-f, --format <format>", "Output format: terminal, json, or sarif", "terminal")
     .option(
       "--fail-on <severity>",
-      "Fail exit code threshold: critical, high, medium, low, never",
-      "high"
+      "Fail exit code threshold: critical, high, medium, low, never (default: high)"
     )
     .option("-v, --verbose", "Display verbose finding details including fingerprints")
     .option("-q, --quiet", "Quiet mode: print summary and exit code only")
@@ -44,16 +43,16 @@ export function createCli(): Command {
         includeIgnored: options.includeIgnored,
         baseline: options.baseline
       });
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   program
     .command("install")
-    .description("Install Git pre-commit security hook in .git/hooks/pre-commit")
-    .option("--fail-on <severity>", "Severity threshold to block commit (default: high)", "high")
+    .description("Scan every commit in this repository before it is made")
+    .option("--fail-on <severity>", "Severity that stops a commit", "high")
     .action(async (options) => {
       const exitCode = await handleInstall(options);
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   program
@@ -61,7 +60,7 @@ export function createCli(): Command {
     .description("Safely remove Gitveil pre-commit hook")
     .action(async () => {
       const exitCode = await handleUninstall();
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   program
@@ -69,7 +68,7 @@ export function createCli(): Command {
     .description("List all available detection rules and their default severity")
     .action(() => {
       const exitCode = handleListRules();
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   program
@@ -77,7 +76,7 @@ export function createCli(): Command {
     .description("Explain a rule in depth with remediation and security context")
     .action((ruleId) => {
       const exitCode = handleExplainRule(ruleId);
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   program
@@ -86,7 +85,7 @@ export function createCli(): Command {
     .option("-o, --output <file>", "Path to output baseline file")
     .action(async (targetPath = ".", options) => {
       const exitCode = await handleBaseline(targetPath, options);
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   program
@@ -94,7 +93,7 @@ export function createCli(): Command {
     .description("Add a finding fingerprint to gitveil.config.json allowlist")
     .action(async (fingerprint) => {
       const exitCode = await handleAllow(fingerprint);
-      process.exit(exitCode);
+      process.exitCode = exitCode;
     });
 
   return program;

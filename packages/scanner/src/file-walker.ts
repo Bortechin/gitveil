@@ -27,32 +27,32 @@ export interface WalkResult {
   binaryFilesSkipped: number;
 }
 
+async function readIgnoreFile(filePath: string): Promise<string> {
+  try {
+    return await fs.readFile(filePath, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+export async function buildStagedIgnoreFilter(
+  rootDir: string,
+  userPatterns: string[] = []
+): Promise<Ignore> {
+  return ignore()
+    .add(await readIgnoreFile(path.join(rootDir, GITVEILIGNORE_FILE_NAME)))
+    .add(userPatterns);
+}
+
 export async function buildIgnoreFilter(
   rootDir: string,
   userPatterns: string[] = []
 ): Promise<Ignore> {
-  const ig = ignore();
-
-  ig.add(DEFAULT_IGNORE_PATTERNS as string[]);
-
-  try {
-    const gitignoreContent = await fs.readFile(path.join(rootDir, ".gitignore"), "utf8");
-    ig.add(gitignoreContent);
-  } catch {}
-
-  try {
-    const gitveilignoreContent = await fs.readFile(
-      path.join(rootDir, GITVEILIGNORE_FILE_NAME),
-      "utf8"
-    );
-    ig.add(gitveilignoreContent);
-  } catch {}
-
-  if (userPatterns.length > 0) {
-    ig.add(userPatterns);
-  }
-
-  return ig;
+  return ignore()
+    .add(DEFAULT_IGNORE_PATTERNS as string[])
+    .add(await readIgnoreFile(path.join(rootDir, ".gitignore")))
+    .add(await readIgnoreFile(path.join(rootDir, GITVEILIGNORE_FILE_NAME)))
+    .add(userPatterns);
 }
 
 export async function walkRepository(options: WalkOptions): Promise<WalkResult> {

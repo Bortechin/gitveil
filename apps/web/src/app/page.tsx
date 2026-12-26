@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Finding, RuleCategory, ScanReport, Severity } from "@gitveil/shared";
+import type { Finding, RuleCategory, ScanReport, Severity } from "@gitveil/shared";
 import { Search, Filter, ShieldCheck } from "lucide-react";
 import { Language, translations } from "../lib/i18n";
 import { Navbar } from "../components/Navbar";

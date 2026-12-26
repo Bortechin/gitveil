@@ -1,4 +1,4 @@
-import { ScanReport } from "@gitveil/shared";
+import type { ScanReport } from "@gitveil/shared";
 
 export const SAMPLE_REPORT: ScanReport = {
   version: "1.0.0",

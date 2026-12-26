@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { UploadCloud, FileCode2, Sparkles, AlertCircle } from "lucide-react";
-import { ScanReport } from "@gitveil/shared";
+import type { ScanReport } from "@gitveil/shared";
 import { Language, translations } from "../lib/i18n";
 import { SAMPLE_REPORT } from "../lib/sample-report";
 

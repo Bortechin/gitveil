@@ -1,82 +1,76 @@
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import fs from "node:fs/promises";
-import path from "node:path";
 import os from "node:os";
-import {
-  installPreCommitHook,
-  isGitRepository,
-  uninstallPreCommitHook,
-  GitveilScanner
-} from "../index.js";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { GitveilScanner, isGitRepository } from "../index.js";
+import { createRepo, git, LEAK, removeRepo } from "./repo.js";
 
-const execFileAsync = promisify(execFile);
-
-describe("Git Integration & Staged Scanning", () => {
-  let tempRepo: string;
+describe("staged scanning", () => {
+  let repo: string;
+  const scanStaged = () => new GitveilScanner().scan({ targetPath: repo, staged: true });
+  const write = (name: string, content: string | Buffer) => fs.writeFile(path.join(repo, name), content);
 
   beforeEach(async () => {
-    tempRepo = await fs.mkdtemp(path.join(os.tmpdir(), "gitveil-git-test-"));
-    await execFileAsync("git", ["init"], { cwd: tempRepo });
-    await execFileAsync("git", ["config", "user.name", "Gitveil Test"], { cwd: tempRepo });
-    await execFileAsync("git", ["config", "user.email", "test@gitveil.test"], {
-      cwd: tempRepo
-    });
+    repo = await createRepo();
   });
-
-  afterEach(async () => {
-    try {
-      await fs.rm(tempRepo, { recursive: true, force: true });
-    } catch {}
-  });
+  afterEach(() => removeRepo(repo));
 
   it("detects Git repositories accurately", async () => {
-    expect(await isGitRepository(tempRepo)).toBe(true);
-    const nonGitDir = await fs.mkdtemp(path.join(os.tmpdir(), "gitveil-non-git-"));
-    expect(await isGitRepository(nonGitDir)).toBe(false);
-    await fs.rm(nonGitDir, { recursive: true, force: true });
+    expect(await isGitRepository(repo)).toBe(true);
+    const plain = await fs.mkdtemp(path.join(os.tmpdir(), "gitveil-non-git-"));
+    expect(await isGitRepository(plain)).toBe(false);
+    await removeRepo(plain);
   });
 
-  it("safely installs and uninstalls pre-commit hook", async () => {
-    const installRes = await installPreCommitHook(tempRepo, "high");
-    expect(installRes.created).toBe(true);
+  it("scans the staged version of a file, not the one on disk", async () => {
+    await write("api.ts", LEAK);
+    await git(repo, "add", "api.ts");
+    await write("api.ts", 'const key = "CLEAN_VALUE";\n');
 
-    const hookFile = path.join(tempRepo, ".git", "hooks", "pre-commit");
-    const content = await fs.readFile(hookFile, "utf8");
-    expect(content).toContain("# BEGIN GITVEIL HOOK");
-    expect(content).toContain("gitveil scan --staged --fail-on high");
+    const staged = await scanStaged();
+    expect(staged.report.findings.map((f) => f.ruleId)).toEqual(["github-token"]);
 
-    const updateRes = await installPreCommitHook(tempRepo, "critical");
-    expect(updateRes.updated).toBe(true);
-    const updatedContent = await fs.readFile(hookFile, "utf8");
-    const occurrences = (updatedContent.match(/# BEGIN GITVEIL HOOK/g) || []).length;
-    expect(occurrences).toBe(1);
-    expect(updatedContent).toContain("gitveil scan --staged --fail-on critical");
-
-    const uninstallRes = await uninstallPreCommitHook(tempRepo);
-    expect(uninstallRes.uninstalled).toBe(true);
+    const onDisk = await new GitveilScanner().scan({ targetPath: repo });
+    expect(onDisk.report.findings).toEqual([]);
   });
 
-  it("scans staged content from Git index rather than unstaged working tree changes", async () => {
-    const filePath = path.join(tempRepo, "api.ts");
+  it("scans files with Turkish letters and spaces in their names", async () => {
+    await write("şifre ayarı.ts", LEAK);
+    await write("ığüşöç.ts", LEAK);
+    await git(repo, "add", "-A");
 
-    await fs.writeFile(
-      filePath,
-      `const key = "ghp_111122223333444455556666777788889999";\n`,
-      "utf8"
-    );
-    await execFileAsync("git", ["add", "api.ts"], { cwd: tempRepo });
+    const { report, exitCode } = await scanStaged();
+    expect(report.summary.filesScanned).toBe(2);
+    expect(report.findings.map((f) => f.file).sort()).toEqual(["ığüşöç.ts", "şifre ayarı.ts"].sort());
+    expect(exitCode).toBe(1);
+  });
 
-    await fs.writeFile(filePath, `const key = "CLEAN_VALUE";\n`, "utf8");
+  it("reads UTF-16 files written by Windows PowerShell", async () => {
+    const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(LEAK, "utf16le")]);
+    await write("windows.ts", utf16);
+    await git(repo, "add", "-A");
 
-    const scanner = new GitveilScanner();
+    expect((await scanStaged()).report.findings).toHaveLength(1);
+    expect((await new GitveilScanner().scan({ targetPath: repo })).report.findings).toHaveLength(1);
+  });
 
-    const stagedResult = await scanner.scan({ targetPath: tempRepo, staged: true });
-    expect(stagedResult.report.findings.length).toBe(1);
-    expect(stagedResult.report.findings[0].ruleId).toBe("github-token");
+  it("respects .gitveilignore but still scans force-added files from .gitignore", async () => {
+    await write(".gitveilignore", "fixture.ts\n");
+    await write(".gitignore", "local.ts\n");
+    await write("fixture.ts", LEAK);
+    await write("local.ts", LEAK);
+    await git(repo, "add", "-f", "fixture.ts", "local.ts");
 
-    const workingTreeResult = await scanner.scan({ targetPath: tempRepo, staged: false });
-    expect(workingTreeResult.report.findings.length).toBe(0);
+    const { report } = await scanStaged();
+    expect(report.findings.map((f) => f.file)).toEqual(["local.ts"]);
+  });
+
+  it("skips submodules instead of failing", async () => {
+    await git(repo, "update-index", "--add", "--cacheinfo", `160000,${"1".repeat(40)},vendor/lib`);
+    await write("ok.ts", "export {};\n");
+    await git(repo, "add", "ok.ts");
+
+    const { report } = await scanStaged();
+    expect(report.summary.filesScanned).toBe(1);
   });
 });

@@ -1,7 +1,8 @@
 import { Severity } from "./types.js";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const TOOL_NAME = "Gitveil";
+export const REPOSITORY_URL = "https://github.com/Bortechin/gitveil";
 export const TAGLINE = "Scan before you push.";
 export const ALT_TAGLINE = "Catch what shouldn't leave your machine.";
 

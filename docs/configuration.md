@@ -1,76 +1,53 @@
-# Configuration Guide
+# Configuration
 
-Gitveil provides flexible configuration via configuration files, ignore files, and baseline tracking.
+Both files are optional and go in the folder you scan, usually the root of the repository.
 
----
-
-## 1. `gitveil.config.json`
-
-Place `gitveil.config.json` in your repository root to establish team policies:
+## gitveil.config.json
 
 ```json
 {
   "severityThreshold": "high",
   "maxFileSize": 5242880,
-  "ignore": [
-    "fixtures/**",
-    "tests/snapshots/**"
-  ],
-  "disabledRules": [
-    "personal-email"
-  ],
-  "allowlist": [
-    "df1c996b197d23146ef81ec286c4226c"
-  ]
+  "ignore": ["fixtures/**"],
+  "disabledRules": ["personal-email"],
+  "allowlist": ["df1c996b197d23146ef81ec286c4226c"]
 }
 ```
 
-### Options Reference
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `severityThreshold` | `"high"` | Lowest severity that makes `scan` fail: `critical`, `high`, `medium`, `low`, `info` or `never`. `--fail-on` wins over it, and the commit hook always passes `--fail-on`. |
+| `maxFileSize` | `5242880` | Larger files are skipped, in bytes. |
+| `ignore` | `[]` | Paths to skip, written like in `.gitignore`. |
+| `disabledRules` | `[]` | Rule IDs to turn off. |
+| `allowlist` | `[]` | Fingerprints of findings to ignore. |
+| `includeIgnored` | `false` | Also scans files listed in `.gitignore` and `.gitveilignore`. |
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `severityThreshold` | `string` | `"high"` | Minimum finding severity that causes exit code 1 (`critical`, `high`, `medium`, `low`, `never`). |
-| `maxFileSize` | `number` | `5242880` (5 MB) | Maximum file size in bytes to scan as text. |
-| `ignore` | `string[]` | `[]` | Glob patterns to ignore during repository scanning. |
-| `disabledRules` | `string[]` | `[]` | Rule IDs to disable for all scans in this repository. |
-| `allowlist` | `string[]` | `[]` | Array of deterministic finding fingerprints to ignore. |
-| `includeIgnored` | `boolean` | `false` | When true, scans files that match `.gitignore` and `.gitveilignore`. |
+## .gitveilignore
 
----
-
-## 2. `.gitveilignore`
-
-You can define ignore patterns in `.gitveilignore` using standard `.gitignore` syntax:
+Same syntax as `.gitignore`:
 
 ```text
-# Ignore mock testing fixtures
-tests/fixtures/**
+fixtures/**
 examples/demo-secret.txt
 ```
 
-> [!CAUTION]
-> **Security Notice:** Never use `.gitveilignore` or config ignores to hide real credentials or sensitive keys. Ignores should only be used to silence known, benign test fixtures or synthetic test data.
+Use it for test data, not to hide real keys.
 
----
+## False alarms
 
-## 3. Allowlist Management
-
-When a test fixture or benign string produces a false positive, do not add the raw secret to your configuration file. Instead, allow the finding's **SHA-256 fingerprint**:
+Find the fingerprint with `scan --verbose`, then:
 
 ```bash
-gitveil allow <fingerprint>
+npx -y github:Bortechin/gitveil allow <fingerprint>
 ```
 
-This updates `gitveil.config.json` safely without exposing sensitive token contents.
+The fingerprint is a hash, it does not contain the value itself. It depends on the file and the line, so a finding that moves is reported again.
 
----
-
-## 4. Baseline Management (`.gitveil-baseline.json`)
-
-When adopting Gitveil in large, mature codebases, historical findings might block critical deployment commits. Generate a baseline to suppress legacy issues:
+## Baseline
 
 ```bash
-gitveil baseline
+npx -y github:Bortechin/gitveil baseline
 ```
 
-This creates `.gitveil-baseline.json` containing only the SHA-256 fingerprints of existing findings. Subsequent pre-commit hooks and scans will only alert on **newly introduced secrets**.
+Writes the fingerprints of everything found today to `.gitveil-baseline.json`. Later scans report only what is new.

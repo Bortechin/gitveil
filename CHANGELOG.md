@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-26
+
+### Security
+- The commit hook of 1.0.0 ran `npx gitveil` when the command was not installed. That name is not registered on npm, so whoever registered it could have run code on your computer. The hook now runs a copy of the scanner kept in the repository's `.git` folder and downloads nothing. **If you installed the hook with 1.0.0, run `install` again.**
+
+### Fixed
+- Staged files with Turkish or other non-ASCII letters in their names were skipped and reported as clean.
+- UTF-16 text files, which Windows PowerShell writes by default, were skipped as binary.
+- A misspelled `--fail-on` value let every finding through. It is an error now.
+- `severityThreshold` in `gitveil.config.json` had no effect.
+- `.gitveilignore` was not applied to staged files.
+- The hook was written to a folder Git does not read in repositories that use Husky, and could not be installed in linked worktrees.
+- An existing hook ending with `exit 0` kept gitveil from running.
+- The same secret could be reported twice.
+
+### Changed
+- The tool is a single file without dependencies: `npx -y github:Bortechin/gitveil scan` works.
+- The most severe findings come first.
+
 ## [1.0.0] - 2026-09-05
 
 ### Added
