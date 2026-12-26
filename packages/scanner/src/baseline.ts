@@ -2,9 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { BASELINE_FILE_NAME, BaselineData, Finding, VERSION } from "@gitveil/shared";
 
-/**
- * Loads baseline fingerprints from .gitveil-baseline.json.
- */
 export async function loadBaseline(
   rootDir: string,
   customBaselinePath?: string
@@ -22,10 +19,6 @@ export async function loadBaseline(
   }
 }
 
-/**
- * Saves current finding fingerprints to .gitveil-baseline.json.
- * Does NOT include any secret values or previews.
- */
 export async function saveBaseline(
   rootDir: string,
   findings: readonly Finding[],

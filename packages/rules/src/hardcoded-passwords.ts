@@ -1,7 +1,6 @@
 import { FindingCandidate } from "@gitveil/shared";
 import { RuleContext, ScanRule } from "./rule.interface.js";
 
-// Look for variable/key definitions with password-related identifiers
 const PASSWORD_ASSIGNMENT_REGEX =
   /(?:["']?(?:password|passwd|pwd|passphrase|db_password|db_pass|secret_key|client_secret)["']?\s*(?::|=)\s*)(["'`])([^"'`\r\n]+)\1/gi;
 
@@ -43,7 +42,6 @@ export const hardcodedPasswordRule: ScanRule = {
   scan(context: RuleContext): FindingCandidate[] {
     const candidates: FindingCandidate[] = [];
 
-    // Skip example or template files
     const lowerPath = context.relativePath.toLowerCase();
     if (
       lowerPath.endsWith(".example") ||
@@ -51,12 +49,10 @@ export const hardcodedPasswordRule: ScanRule = {
       lowerPath.endsWith(".sample") ||
       lowerPath.includes("test") && lowerPath.includes("fixture")
     ) {
-      // Still scan if not a benign fixture name
       if (lowerPath.includes("clean-demo")) return candidates;
     }
 
     context.lines.forEach((line, index) => {
-      // Don't flag if line accesses process.env or os.environ
       if (
         /process\.env\./i.test(line) ||
         /os\.environ/i.test(line) ||
@@ -74,12 +70,10 @@ export const hardcodedPasswordRule: ScanRule = {
       while ((match = PASSWORD_ASSIGNMENT_REGEX.exec(line)) !== null) {
         const rawValue = match[2].trim();
 
-        // Filter out empty or trivially short values
         if (rawValue.length < 6) {
           continue;
         }
 
-        // Filter out template variables like ${PASSWORD} or {{password}} or <secret>
         if (
           (rawValue.startsWith("${") && rawValue.endsWith("}")) ||
           (rawValue.startsWith("{{") && rawValue.endsWith("}}")) ||
@@ -88,7 +82,6 @@ export const hardcodedPasswordRule: ScanRule = {
           continue;
         }
 
-        // Filter out known benign placeholder values
         if (BENIGN_VALUES.has(rawValue.toLowerCase())) {
           continue;
         }

@@ -16,7 +16,6 @@ export function createCli(): Command {
     .description("Gitveil — Scan before you push. Catch what shouldn't leave your machine.")
     .version(VERSION, "-V, --version", "Output the current version of Gitveil");
 
-  // scan command
   program
     .command("scan [path]")
     .description("Scan a directory or Git staged files for secrets and privacy leaks")
@@ -48,7 +47,6 @@ export function createCli(): Command {
       process.exit(exitCode);
     });
 
-  // install command
   program
     .command("install")
     .description("Install Git pre-commit security hook in .git/hooks/pre-commit")
@@ -58,7 +56,6 @@ export function createCli(): Command {
       process.exit(exitCode);
     });
 
-  // uninstall command
   program
     .command("uninstall")
     .description("Safely remove Gitveil pre-commit hook")
@@ -67,7 +64,6 @@ export function createCli(): Command {
       process.exit(exitCode);
     });
 
-  // rules command
   program
     .command("rules")
     .description("List all available detection rules and their default severity")
@@ -76,7 +72,6 @@ export function createCli(): Command {
       process.exit(exitCode);
     });
 
-  // explain command
   program
     .command("explain <rule-id>")
     .description("Explain a rule in depth with remediation and security context")
@@ -85,7 +80,6 @@ export function createCli(): Command {
       process.exit(exitCode);
     });
 
-  // baseline command
   program
     .command("baseline [path]")
     .description("Generate .gitveil-baseline.json to suppress existing repository findings")
@@ -95,7 +89,6 @@ export function createCli(): Command {
       process.exit(exitCode);
     });
 
-  // allow command
   program
     .command("allow <fingerprint>")
     .description("Add a finding fingerprint to gitveil.config.json allowlist")

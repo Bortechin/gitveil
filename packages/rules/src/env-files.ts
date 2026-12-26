@@ -18,7 +18,6 @@ export const envFileRule: ScanRule = {
   scan(context: RuleContext): FindingCandidate[] {
     const fileName = path.basename(context.relativePath);
 
-    // Check if it is an example/template file
     for (const safeSuffix of SAFE_ENV_SUFFIXES) {
       if (fileName.toLowerCase().endsWith(safeSuffix)) {
         return [];

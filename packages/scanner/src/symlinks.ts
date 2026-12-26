@@ -7,9 +7,6 @@ export interface SymlinkCheckResult {
   realPath?: string;
 }
 
-/**
- * Checks if a path is a symbolic link and whether it resolves to a target outside the root directory.
- */
 export async function checkSymlinkSafety(
   targetPath: string,
   scanRootDir: string
@@ -29,7 +26,6 @@ export async function checkSymlinkSafety(
       realPath
     };
   } catch {
-    // If lstat fails, treat as unsafe
     return { isSymlink: false, escapesRoot: true };
   }
 }

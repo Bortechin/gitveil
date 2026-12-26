@@ -15,9 +15,7 @@ describe("GitveilScanner Engine", () => {
   afterEach(async () => {
     try {
       await fs.rm(tempDir, { recursive: true, force: true });
-    } catch {
-      // Cleanup
-    }
+    } catch {}
   });
 
   it("scans clean directories with 0 findings and exit code 0", async () => {
@@ -120,7 +118,6 @@ describe("GitveilScanner Engine", () => {
     await fs.writeFile(path.join(tempDir, "huge.ts"), largeContent, "utf8");
 
     const scanner = new GitveilScanner();
-    // Cap at 500 bytes
     const res = await scanner.scan({ targetPath: tempDir, maxFileSize: 500 });
 
     expect(res.report.summary.filesScanned).toBe(0);

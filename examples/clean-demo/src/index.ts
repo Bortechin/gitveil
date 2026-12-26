@@ -1,8 +1,3 @@
-/**
- * Example clean application code.
- * Follows 12-factor application design principles: reads secrets from environment variables.
- */
-
 export interface AppConfig {
   port: number;
   apiKey: string;

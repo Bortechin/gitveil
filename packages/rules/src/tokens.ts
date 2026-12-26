@@ -1,7 +1,6 @@
 import { FindingCandidate } from "@gitveil/shared";
 import { RuleContext, ScanRule } from "./rule.interface.js";
 
-// OpenAI API Key: sk-... (excluding sk-ant- for Anthropic)
 const OPENAI_KEY_REGEX = /\b(sk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,})\b/g;
 
 export const openAiRule: ScanRule = {
@@ -38,7 +37,6 @@ export const openAiRule: ScanRule = {
   }
 };
 
-// Anthropic API Key: sk-ant-api...
 const ANTHROPIC_KEY_REGEX = /\b(sk-ant-api[0-9]{2}-[A-Za-z0-9_-]{80,})\b/g;
 
 export const anthropicRule: ScanRule = {
@@ -75,7 +73,6 @@ export const anthropicRule: ScanRule = {
   }
 };
 
-// Slack Token: xox[baprs]-...
 const SLACK_TOKEN_REGEX = /\b(xox[baprs]-[0-9]{10,13}-[0-9]{10,13}[a-zA-Z0-9-]*)\b/g;
 
 export const slackTokenRule: ScanRule = {
@@ -112,7 +109,6 @@ export const slackTokenRule: ScanRule = {
   }
 };
 
-// Stripe Secret Key: sk_live_... or rk_live_...
 const STRIPE_SECRET_KEY_REGEX = /\b((?:sk|rk)_live_[0-9a-zA-Z]{24,})\b/g;
 
 export const stripeKeyRule: ScanRule = {
@@ -149,7 +145,6 @@ export const stripeKeyRule: ScanRule = {
   }
 };
 
-// Google Cloud / Firebase API Key: AIza...
 const GOOGLE_API_KEY_REGEX = /\b(AIza[0-9A-Za-z_-]{35,40})\b/g;
 
 export const googleApiKeyRule: ScanRule = {
@@ -186,7 +181,6 @@ export const googleApiKeyRule: ScanRule = {
   }
 };
 
-// JSON Web Token (JWT)
 const JWT_REGEX = /\b(eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})\b/g;
 
 export const jwtTokenRule: ScanRule = {
@@ -223,7 +217,6 @@ export const jwtTokenRule: ScanRule = {
   }
 };
 
-// Generic Bearer Token
 const BEARER_TOKEN_REGEX = /\bBearer\s+([A-Za-z0-9_\-\.]{24,})\b/gi;
 
 export const genericBearerTokenRule: ScanRule = {

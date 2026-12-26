@@ -41,7 +41,7 @@ export interface FindingCandidate {
   column: number;
   endLine?: number;
   endColumn?: number;
-  rawSecret: string; // Used internally for redaction and fingerprinting, then discarded
+  rawSecret: string;
   contextSnippet?: string;
   description: string;
   remediation: string;

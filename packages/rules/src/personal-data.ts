@@ -38,7 +38,6 @@ export const personalEmailRule: ScanRule = {
     const candidates: FindingCandidate[] = [];
     const baseName = path.basename(context.relativePath).toLowerCase();
 
-    // Skip license, changelog, or readme files where emails are common and public
     if (
       baseName.startsWith("license") ||
       baseName.startsWith("contributing") ||
@@ -50,7 +49,6 @@ export const personalEmailRule: ScanRule = {
     }
 
     context.lines.forEach((line, index) => {
-      // Skip comment headers with standard public copyright notices
       if (/copyright.*all rights reserved/i.test(line)) {
         return;
       }

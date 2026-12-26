@@ -5,7 +5,7 @@ export const TOOL_NAME = "Gitveil";
 export const TAGLINE = "Scan before you push.";
 export const ALT_TAGLINE = "Catch what shouldn't leave your machine.";
 
-export const DEFAULT_MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+export const DEFAULT_MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export const CONFIG_FILE_NAME = "gitveil.config.json";
 export const BASELINE_FILE_NAME = ".gitveil-baseline.json";

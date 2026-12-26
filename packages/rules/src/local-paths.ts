@@ -1,7 +1,6 @@
 import { FindingCandidate } from "@gitveil/shared";
 import { RuleContext, ScanRule } from "./rule.interface.js";
 
-// Windows paths (C:\Users\<username>\... or C:\\Users\\...), macOS (/Users/<username>/...), Linux (/home/<username>/...)
 const LOCAL_PATH_REGEX =
   /(?:(?:[A-Za-z]:[\\/]+Users[\\/]+[a-zA-Z0-9._-]+|\/Users\/[a-zA-Z0-9._-]+|\/home\/[a-zA-Z0-9._-]+)[\\/][a-zA-Z0-9._\-\\/]+)/g;
 
@@ -37,7 +36,6 @@ export const localPathRule: ScanRule = {
       while ((match = LOCAL_PATH_REGEX.exec(line)) !== null) {
         const fullPath = match[0];
 
-        // Extract the username portion to verify it's not a generic CI/CD runner name
         const winMatch = fullPath.match(/[A-Za-z]:[\\/]+Users[\\/]+([^\\/]+)/i);
         const macMatch = fullPath.match(/\/Users\/([^\\/]+)/i);
         const linuxMatch = fullPath.match(/\/home\/([^\\/]+)/i);

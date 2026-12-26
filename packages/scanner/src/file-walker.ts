@@ -27,38 +27,27 @@ export interface WalkResult {
   binaryFilesSkipped: number;
 }
 
-/**
- * Loads ignore rules from .gitignore, .gitveilignore, and default ignore patterns.
- */
 export async function buildIgnoreFilter(
   rootDir: string,
   userPatterns: string[] = []
 ): Promise<Ignore> {
   const ig = ignore();
 
-  // Add default patterns
   ig.add(DEFAULT_IGNORE_PATTERNS as string[]);
 
-  // Load .gitignore if present
   try {
     const gitignoreContent = await fs.readFile(path.join(rootDir, ".gitignore"), "utf8");
     ig.add(gitignoreContent);
-  } catch {
-    // No .gitignore, proceed
-  }
+  } catch {}
 
-  // Load .gitveilignore if present
   try {
     const gitveilignoreContent = await fs.readFile(
       path.join(rootDir, GITVEILIGNORE_FILE_NAME),
       "utf8"
     );
     ig.add(gitveilignoreContent);
-  } catch {
-    // No .gitveilignore, proceed
-  }
+  } catch {}
 
-  // Add custom user patterns from config
   if (userPatterns.length > 0) {
     ig.add(userPatterns);
   }
@@ -66,9 +55,6 @@ export async function buildIgnoreFilter(
   return ig;
 }
 
-/**
- * Traverses a repository directory, applying ignore filters, size caps, and binary detection.
- */
 export async function walkRepository(options: WalkOptions): Promise<WalkResult> {
   const rootDir = path.resolve(options.rootDir);
   const maxFileSize = options.maxFileSize ?? DEFAULT_MAX_FILE_SIZE;
@@ -96,21 +82,17 @@ export async function walkRepository(options: WalkOptions): Promise<WalkResult> 
 
       if (!relativePath) continue;
 
-      // Always skip .git internal directory
       if (entry.name === ".git" || relativePath.startsWith(".git/")) {
         continue;
       }
 
-      // Check ignore filter
       if (ignoreFilter && ignoreFilter.ignores(relativePath)) {
         filesIgnored++;
         continue;
       }
 
-      // Symlink safety check
       const symlinkCheck = await checkSymlinkSafety(fullPath, rootDir);
       if (symlinkCheck.isSymlink && symlinkCheck.escapesRoot) {
-        // Escapes root boundary! Skip for security.
         filesIgnored++;
         continue;
       }
@@ -118,16 +100,13 @@ export async function walkRepository(options: WalkOptions): Promise<WalkResult> 
       if (entry.isDirectory()) {
         await traverse(fullPath);
       } else if (entry.isFile()) {
-        // Check file size
         try {
           const stats = await fs.stat(fullPath);
           if (stats.size > maxFileSize) {
-            // File exceeds maximum allowed size, skip
             filesIgnored++;
             continue;
           }
 
-          // Check if file is binary
           const isBinary = await isBinaryFile(fullPath);
           if (isBinary) {
             binaryFilesSkipped++;
@@ -140,7 +119,6 @@ export async function walkRepository(options: WalkOptions): Promise<WalkResult> 
             fileSize: stats.size
           });
         } catch {
-          // File unreadable or disappeared
           continue;
         }
       }

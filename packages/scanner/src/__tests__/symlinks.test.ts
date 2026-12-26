@@ -17,13 +17,10 @@ describe("Symlink Traversal Safety", () => {
     try {
       await fs.rm(tempRoot, { recursive: true, force: true });
       await fs.rm(outsideDir, { recursive: true, force: true });
-    } catch {
-      // Cleanup
-    }
+    } catch {}
   });
 
   it("safely skips symlinks that point outside the repository root", async () => {
-    // Put a fake secret outside the repository root
     const outsideSecretFile = path.join(outsideDir, "external_secret.txt");
     await fs.writeFile(
       outsideSecretFile,
@@ -31,20 +28,16 @@ describe("Symlink Traversal Safety", () => {
       "utf8"
     );
 
-    // Create a symlink inside the repository pointing outside
     const linkPath = path.join(tempRoot, "symlink_outside");
     try {
       await fs.symlink(outsideSecretFile, linkPath);
     } catch {
-      // Windows without developer mode may disallow symlink creation for non-admin
-      // If symlink creation fails due to OS permissions, skip gracefully
       return;
     }
 
     const scanner = new GitveilScanner();
     const res = await scanner.scan({ targetPath: tempRoot });
 
-    // The outside secret must NOT be scanned or leaked into findings
     expect(res.report.findings.length).toBe(0);
     expect(res.report.summary.filesIgnored).toBeGreaterThanOrEqual(1);
   });

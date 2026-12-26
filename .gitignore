@@ -1,27 +1,22 @@
-# Dependencies
 node_modules/
 .pnp
 .pnp.js
 
-# Build outputs
 dist/
 build/
 .next/
 out/
 *.tsbuildinfo
 
-# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Environment
 .env
 .env*.local
 !.env.example
 
-# IDE
 .idea/
 .vscode/
 *.suo
@@ -30,14 +25,12 @@ yarn-error.log*
 *.sln
 *.sw?
 
-# Testing
 coverage/
 .nyc_output/
 
-# OS
 .DS_Store
 Thumbs.db
 
-# Reports
 gitveil-report*.json
 gitveil-report*.sarif
+next-env.d.ts

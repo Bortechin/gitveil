@@ -1,7 +1,6 @@
 import { FindingCandidate } from "@gitveil/shared";
 import { RuleContext, ScanRule } from "./rule.interface.js";
 
-// GitHub Personal Access Tokens, OAuth, and Fine-Grained Tokens
 const GITHUB_TOKEN_REGEX =
   /\b(?:gh[pousr]_[A-Za-z0-9_]{36,255}|github_pat_[A-Za-z0-9_]{82})\b/g;
 

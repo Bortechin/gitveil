@@ -43,19 +43,15 @@ export interface ScanOptions {
 export interface ScanExecutionResult {
   report: ScanReport;
   blockingFindingsCount: number;
-  exitCode: number; // 0 = clean/ok, 1 = blocking findings, 2 = error
+  exitCode: number;
 }
 
 export class GitveilScanner {
-  /**
-   * Executes a full Gitveil repository scan according to the provided options.
-   */
   public async scan(options: ScanOptions = {}): Promise<ScanExecutionResult> {
     const startTime = Date.now();
     const rawTarget = options.targetPath || ".";
     const resolvedTarget = path.resolve(rawTarget);
 
-    // Verify directory exists
     try {
       const stats = await fs.stat(resolvedTarget);
       if (!stats.isDirectory()) {
@@ -66,29 +62,24 @@ export class GitveilScanner {
       throw new Error(`Cannot access target directory: ${msg}`);
     }
 
-    // Load configuration if present in target directory
     const config: GitveilConfig = await loadConfig(resolvedTarget);
 
-    // Determine thresholds and options
     const failOn: Severity | "never" =
       options.failOn ?? config.severityThreshold ?? "high";
     const maxFileSize =
       options.maxFileSize ?? config.maxFileSize ?? DEFAULT_MAX_FILE_SIZE;
     const includeIgnored = options.includeIgnored ?? config.includeIgnored ?? false;
 
-    // Disabled rules from options or config
     const disabledRules = [
       ...(options.disabledRules || []),
       ...(config.disabledRules || [])
     ];
 
-    // Baseline fingerprints
     const baselineFingerprints = await loadBaseline(
       resolvedTarget,
       options.baselinePath
     );
 
-    // Allowlisted fingerprints from config
     const allowlistSet = new Set(config.allowlist || []);
 
     let filesScanned = 0;
@@ -104,7 +95,6 @@ export class GitveilScanner {
     const itemsToScan: ScannableItem[] = [];
 
     if (options.staged) {
-      // Staged mode: scan only git staged files
       const isGit = await isGitRepository(resolvedTarget);
       if (!isGit) {
         throw new Error(
@@ -118,7 +108,6 @@ export class GitveilScanner {
       for (const relPath of stagedFiles) {
         const fullPath = path.join(gitRoot, relPath);
 
-        // Check if inside target directory if target is a subfolder
         const relativeToTarget = path.relative(resolvedTarget, fullPath);
         if (relativeToTarget.startsWith("..") && resolvedTarget !== gitRoot) {
           continue;
@@ -126,10 +115,8 @@ export class GitveilScanner {
 
         const normalizedRel = normalizePath(path.relative(resolvedTarget, fullPath));
 
-        // Staged content from Git index
         const content = await getStagedFileContent(gitRoot, relPath);
         if (content === null) {
-          // File was deleted in staged changes
           continue;
         }
 
@@ -139,10 +126,8 @@ export class GitveilScanner {
           continue;
         }
 
-        // Check binary
         let isBinary = false;
         try {
-          // If file exists on disk, check binary, or inspect first 1024 bytes of buffer
           const slice = buffer.subarray(0, 1024);
           if (slice.includes(0)) {
             isBinary = true;
@@ -163,7 +148,6 @@ export class GitveilScanner {
         });
       }
     } else {
-      // Standard full repository walk
       const walkResult = await walkRepository({
         rootDir: resolvedTarget,
         maxFileSize,
@@ -182,15 +166,12 @@ export class GitveilScanner {
             content,
             fileSize: file.fileSize
           });
-        } catch {
-          // Could not read, continue
-        }
+        } catch {}
       }
     }
 
     filesScanned = itemsToScan.length;
 
-    // Load active rules
     const activeRules = defaultRuleRegistry.getActiveRules(disabledRules);
 
     const findings: Finding[] = [];
@@ -224,7 +205,6 @@ export class GitveilScanner {
         }
 
         for (const candidate of candidates) {
-          // Deterministic SHA-256 fingerprint
           const fingerprint = computeFingerprint(
             candidate.ruleId,
             item.relativePath,
@@ -232,12 +212,10 @@ export class GitveilScanner {
             candidate.line
           );
 
-          // Check allowlist and baseline
           if (allowlistSet.has(fingerprint) || baselineFingerprints.has(fingerprint)) {
-            continue; // Suppressed by baseline or explicit allowlist
+            continue;
           }
 
-          // Redaction: ensure raw secret NEVER persists in output
           const preview =
             candidate.category === "path"
               ? redactPath(candidate.rawSecret)

@@ -64,9 +64,6 @@ function mapSeverityToSarifLevel(severity: Severity): "error" | "warning" | "not
   }
 }
 
-/**
- * Converts a Gitveil ScanReport into a standard SARIF 2.1.0 document.
- */
 export function generateSarifReport(report: ScanReport): SarifOutput {
   const sarifRules = ALL_RULES.map((rule) => ({
     id: rule.id,

@@ -35,7 +35,6 @@ export async function handleScan(
     const isJsonOutput = options.json || options.format === "json";
     const isSarifOutput = options.format === "sarif";
 
-    // Handle stdout output
     if (isSarifOutput && !options.output) {
       const sarif = generateSarifReport(result.report);
       process.stdout.write(JSON.stringify(sarif, null, 2) + "\n");
@@ -49,7 +48,6 @@ export async function handleScan(
       console.log(formatted);
     }
 
-    // Handle file output if requested
     if (options.output) {
       const outputPath = path.resolve(options.output);
       const isSarifFile =
@@ -73,6 +71,6 @@ export async function handleScan(
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`\nError: ${msg}\n`);
-    return 2; // Runtime error exit code
+    return 2;
   }
 }

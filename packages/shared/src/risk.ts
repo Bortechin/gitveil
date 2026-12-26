@@ -1,15 +1,5 @@
 import { Finding, RiskLevel, Severity } from "./types.js";
 
-/**
- * Calculates the overall repository Risk Score (0 - 100) and corresponding Risk Level.
- *
- * Tiers:
- *  0 - 9   : Clean
- * 10 - 29  : Low
- * 30 - 49  : Moderate
- * 50 - 74  : High
- * 75 - 100 : Critical
- */
 export function calculateRiskScore(
   findings: readonly Finding[],
   staged: boolean = false
@@ -30,24 +20,18 @@ export function calculateRiskScore(
     else if (f.severity === "low") lowCount++;
   }
 
-  // Base score calculation with diminishing returns for many findings
   let rawScore = 0;
 
   if (criticalCount > 0) {
-    // Guarantees at least 75
     rawScore = 75 + Math.min(25, (criticalCount - 1) * 8 + highCount * 3 + mediumCount);
   } else if (highCount > 0) {
-    // Guarantees at least 50
     rawScore = 50 + Math.min(24, (highCount - 1) * 6 + mediumCount * 2 + lowCount);
   } else if (mediumCount > 0) {
-    // Guarantees at least 30
     rawScore = 30 + Math.min(19, (mediumCount - 1) * 4 + lowCount);
   } else if (lowCount > 0) {
-    // Guarantees at least 10
     rawScore = 10 + Math.min(19, (lowCount - 1) * 2);
   }
 
-  // If scanning staged files, findings represent an active commit attempt
   if (staged && rawScore > 0 && rawScore < 100) {
     rawScore = Math.min(100, Math.round(rawScore * 1.1));
   }
@@ -70,9 +54,6 @@ export function calculateRiskScore(
   return { riskScore, riskLevel };
 }
 
-/**
- * Checks whether a finding severity meets or exceeds a given threshold.
- */
 export function isSeverityAtOrAbove(
   severity: Severity,
   threshold: Severity | "never"

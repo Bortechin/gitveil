@@ -65,7 +65,6 @@ export function formatTerminalReport(
   lines.push(pc.bold("Findings"));
   lines.push("");
 
-  // Group findings by file or display sequentially
   for (const f of findings) {
     lines.push(`${formatSeverity(f.severity)}`);
     lines.push(`  ${pc.bold(f.file)}:${f.line}:${f.column}`);

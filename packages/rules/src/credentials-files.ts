@@ -34,7 +34,6 @@ export const credentialFileRule: ScanRule = {
     const fileName = path.basename(context.relativePath).toLowerCase();
     const ext = path.extname(context.relativePath).toLowerCase();
 
-    // Skip example files
     if (fileName.endsWith(".example") || fileName.endsWith(".template")) {
       return [];
     }

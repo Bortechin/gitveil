@@ -16,7 +16,6 @@ export default function Home() {
   const [isDark, setIsDark] = useState(true);
   const [report, setReport] = useState<ScanReport | null>(null);
 
-  // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [severityFilter, setSeverityFilter] = useState<Severity | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState<RuleCategory | "all">("all");
@@ -36,17 +35,14 @@ export default function Home() {
     if (!report) return [];
 
     return report.findings.filter((finding: Finding) => {
-      // Severity filter
       if (severityFilter !== "all" && finding.severity !== severityFilter) {
         return false;
       }
 
-      // Category filter
       if (categoryFilter !== "all" && finding.category !== categoryFilter) {
         return false;
       }
 
-      // Search query
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
         const matchesFile = finding.file.toLowerCase().includes(query);
@@ -85,7 +81,6 @@ export default function Home() {
               }}
             />
 
-            {/* Overview Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <div className="lg:col-span-1">
                 <RiskMeter
@@ -136,7 +131,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Filter Toolbar */}
             <div className="rounded-xl border border-border bg-card p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="relative w-full md:w-80">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -191,7 +185,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Findings List */}
             {filteredFindings.length === 0 ? (
               <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
                 <ShieldCheck className="mx-auto h-12 w-12 text-emerald-400 mb-3" />

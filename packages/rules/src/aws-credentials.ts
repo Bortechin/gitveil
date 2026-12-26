@@ -23,7 +23,6 @@ export const awsCredentialsRule: ScanRule = {
     context.lines.forEach((line, index) => {
       let match: RegExpExecArray | null;
 
-      // Check for AWS Access Key ID
       AWS_ACCESS_KEY_REGEX.lastIndex = 0;
       while ((match = AWS_ACCESS_KEY_REGEX.exec(line)) !== null) {
         candidates.push({
@@ -40,7 +39,6 @@ export const awsCredentialsRule: ScanRule = {
         });
       }
 
-      // Check Secret Access Key
       AWS_SECRET_KEY_REGEX.lastIndex = 0;
       while ((match = AWS_SECRET_KEY_REGEX.exec(line)) !== null) {
         candidates.push({

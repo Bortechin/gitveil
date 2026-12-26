@@ -10,7 +10,6 @@ describe("Redaction Safety", () => {
     expect(redacted).toContain("••");
     expect(redacted).toContain("sk-");
     expect(redacted.endsWith("mnop")).toBe(true);
-    // Ensure the middle secret is masked
     expect(redacted).not.toContain("1234567890abcdef");
   });
 

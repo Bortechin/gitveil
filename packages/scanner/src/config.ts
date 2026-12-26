@@ -11,9 +11,6 @@ export class ConfigError extends Error {
   }
 }
 
-/**
- * Validates a loaded configuration object.
- */
 export function validateConfig(raw: unknown): GitveilConfig {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     throw new ConfigError("Config file must contain a JSON object.");
@@ -81,10 +78,6 @@ export function validateConfig(raw: unknown): GitveilConfig {
   return config;
 }
 
-/**
- * Loads and validates gitveil.config.json from the specified directory.
- * Returns default config if the file does not exist.
- */
 export async function loadConfig(rootDir: string): Promise<GitveilConfig> {
   const configPath = path.join(rootDir, CONFIG_FILE_NAME);
 
@@ -103,14 +96,10 @@ export async function loadConfig(rootDir: string): Promise<GitveilConfig> {
     if (err instanceof ConfigError) {
       throw err;
     }
-    // File not found is normal, return empty config
     return {};
   }
 }
 
-/**
- * Appends a finding fingerprint to gitveil.config.json allowlist.
- */
 export async function addFingerprintToConfig(
   rootDir: string,
   fingerprint: string

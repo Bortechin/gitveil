@@ -95,7 +95,6 @@ export const RiskMeter: React.FC<RiskMeterProps> = ({ score, level, lang }) => {
         </div>
       </div>
 
-      {/* Progress Track */}
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
           className={`h-full transition-all duration-500 ${colors.progress}`}
@@ -103,7 +102,6 @@ export const RiskMeter: React.FC<RiskMeterProps> = ({ score, level, lang }) => {
         />
       </div>
 
-      {/* Explanation Modal / Dropdown */}
       {showExplanation && (
         <div className="mt-4 rounded-lg border border-border bg-muted/70 p-3.5 text-xs text-muted-foreground">
           <div className="flex items-start gap-2">

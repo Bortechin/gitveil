@@ -86,7 +86,6 @@ export const FindingCard: React.FC<FindingCardProps> = ({ finding, lang }) => {
 
       <p className="text-sm text-muted-foreground mb-3">{finding.message}</p>
 
-      {/* Redacted Preview */}
       {finding.preview && (
         <div className="rounded-lg border border-border bg-muted/50 p-3 mb-4 font-mono text-xs text-foreground flex items-center justify-between overflow-x-auto">
           <div className="flex items-center gap-2">
@@ -96,7 +95,6 @@ export const FindingCard: React.FC<FindingCardProps> = ({ finding, lang }) => {
         </div>
       )}
 
-      {/* Remediation & Rotation Alert */}
       <div className="space-y-2 border-t border-border/60 pt-3 text-xs">
         <div>
           <span className="font-medium text-foreground">{t.finding.remediation}: </span>

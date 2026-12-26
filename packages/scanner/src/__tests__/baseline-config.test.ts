@@ -14,9 +14,7 @@ describe("Baseline and Configuration Management", () => {
   afterEach(async () => {
     try {
       await fs.rm(tempDir, { recursive: true, force: true });
-    } catch {
-      // Cleanup
-    }
+    } catch {}
   });
 
   it("loads and validates valid gitveil.config.json", async () => {
@@ -51,7 +49,6 @@ describe("Baseline and Configuration Management", () => {
   });
 
   it("suppresses existing legacy findings when baseline is used", async () => {
-    // Add legacy file with fake secret
     await fs.writeFile(
       path.join(tempDir, "legacy.ts"),
       `const key = "ghp_111122223333444455556666777788889999";\n`,
@@ -60,19 +57,15 @@ describe("Baseline and Configuration Management", () => {
 
     const scanner = new GitveilScanner();
 
-    // 1. Initial scan detects finding
     const initial = await scanner.scan({ targetPath: tempDir });
     expect(initial.report.findings.length).toBe(1);
 
-    // 2. Save baseline
     await saveBaseline(tempDir, initial.report.findings);
 
-    // 3. Re-scan: finding is suppressed by baseline
     const resAfterBaseline = await scanner.scan({ targetPath: tempDir });
     expect(resAfterBaseline.report.findings.length).toBe(0);
     expect(resAfterBaseline.exitCode).toBe(0);
 
-    // 4. Introduce a brand new finding
     await fs.writeFile(
       path.join(tempDir, "new_code.ts"),
       `const ant = "sk-ant-api03-abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12345678901234";\n`,
@@ -80,7 +73,6 @@ describe("Baseline and Configuration Management", () => {
     );
 
     const resWithNewSecret = await scanner.scan({ targetPath: tempDir });
-    // Only the NEW secret is reported!
     expect(resWithNewSecret.report.findings.length).toBe(1);
     expect(resWithNewSecret.report.findings[0].ruleId).toBe("anthropic-api-key");
   });
@@ -96,7 +88,6 @@ describe("Baseline and Configuration Management", () => {
     const initial = await scanner.scan({ targetPath: tempDir });
     const fingerprint = initial.report.findings[0].fingerprint;
 
-    // Add fingerprint to config allowlist
     await fs.writeFile(
       path.join(tempDir, "gitveil.config.json"),
       JSON.stringify({ allowlist: [fingerprint] }, null, 2),

@@ -11,7 +11,6 @@ describe("Entropy & Diversity calculations", () => {
   });
 
   it("computes high entropy (> 4.0) for randomized secret tokens", () => {
-    // 32-char high-entropy string
     const secret = "9uFb$pQx7!LkZ2@mN4#rTw8%yV1&sD6*";
     const entropy = calculateShannonEntropy(secret);
     expect(entropy).toBeGreaterThan(4.2);

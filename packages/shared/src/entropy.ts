@@ -1,7 +1,3 @@
-/**
- * Calculates the Shannon entropy of a string (in bits per character).
- * Shannon entropy measures the unpredictability/randomness of information content.
- */
 export function calculateShannonEntropy(str: string): number {
   if (!str || str.length === 0) {
     return 0;
@@ -23,10 +19,6 @@ export function calculateShannonEntropy(str: string): number {
   return entropy;
 }
 
-/**
- * Checks the character diversity of a candidate string.
- * High entropy secrets typically contain a mix of uppercase, lowercase, digits, and/or symbols.
- */
 export function getCharacterDiversity(str: string): {
   hasUppercase: boolean;
   hasLowercase: boolean;

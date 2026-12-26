@@ -5,14 +5,11 @@ import {
 } from "@gitveil/shared";
 import { RuleContext, ScanRule } from "./rule.interface.js";
 
-// Secret-indicating assignment pattern
 const SUSPICIOUS_ASSIGNMENT_REGEX =
   /(?:(?:api_?key|auth_?token|client_?secret|secret_?key|access_?token|private_?key|encryption_?key|signing_?key|secret)\s*[:=]\s*)(["'`])([^"'`\r\n]{20,128})\1/gi;
 
-// UUID check to prevent false-flagging GUIDs
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Pure hex strings (e.g. git commit hashes or md5)
 const PURE_HEX_REGEX = /^[0-9a-f]{32,64}$/i;
 
 export const highEntropySecretRule: ScanRule = {
@@ -28,7 +25,6 @@ export const highEntropySecretRule: ScanRule = {
   scan(context: RuleContext): FindingCandidate[] {
     const candidates: FindingCandidate[] = [];
 
-    // Skip lockfiles, documentation, or svg/asset files
     const lowerPath = context.relativePath.toLowerCase();
     if (
       lowerPath.endsWith(".svg") ||
@@ -41,7 +37,6 @@ export const highEntropySecretRule: ScanRule = {
     }
 
     context.lines.forEach((line, index) => {
-      // Skip lines with process.env references
       if (/process\.env\./i.test(line) || /config\./i.test(line)) {
         return;
       }
@@ -52,17 +47,13 @@ export const highEntropySecretRule: ScanRule = {
       while ((match = SUSPICIOUS_ASSIGNMENT_REGEX.exec(line)) !== null) {
         const value = match[2];
 
-        // Skip UUIDs
         if (UUID_REGEX.test(value)) {
           continue;
         }
 
-        // Calculate entropy
         const entropy = calculateShannonEntropy(value);
         const diversity = getCharacterDiversity(value);
 
-        // Require minimum entropy (4.2 bits per char) and good character diversity
-        // A random alphanumeric token usually has entropy between 4.3 and 5.5
         const isHex = PURE_HEX_REGEX.test(value);
         const minEntropy = isHex ? 3.6 : 4.2;
 

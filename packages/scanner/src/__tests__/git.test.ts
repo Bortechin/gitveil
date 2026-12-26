@@ -18,7 +18,6 @@ describe("Git Integration & Staged Scanning", () => {
 
   beforeEach(async () => {
     tempRepo = await fs.mkdtemp(path.join(os.tmpdir(), "gitveil-git-test-"));
-    // Initialize git repository
     await execFileAsync("git", ["init"], { cwd: tempRepo });
     await execFileAsync("git", ["config", "user.name", "Gitveil Test"], { cwd: tempRepo });
     await execFileAsync("git", ["config", "user.email", "test@gitveil.test"], {
@@ -29,9 +28,7 @@ describe("Git Integration & Staged Scanning", () => {
   afterEach(async () => {
     try {
       await fs.rm(tempRepo, { recursive: true, force: true });
-    } catch {
-      // Cleanup
-    }
+    } catch {}
   });
 
   it("detects Git repositories accurately", async () => {
@@ -42,7 +39,6 @@ describe("Git Integration & Staged Scanning", () => {
   });
 
   it("safely installs and uninstalls pre-commit hook", async () => {
-    // 1. Install hook
     const installRes = await installPreCommitHook(tempRepo, "high");
     expect(installRes.created).toBe(true);
 
@@ -51,7 +47,6 @@ describe("Git Integration & Staged Scanning", () => {
     expect(content).toContain("# BEGIN GITVEIL HOOK");
     expect(content).toContain("gitveil scan --staged --fail-on high");
 
-    // 2. Install again (should update in-place without duplicating)
     const updateRes = await installPreCommitHook(tempRepo, "critical");
     expect(updateRes.updated).toBe(true);
     const updatedContent = await fs.readFile(hookFile, "utf8");
@@ -59,7 +54,6 @@ describe("Git Integration & Staged Scanning", () => {
     expect(occurrences).toBe(1);
     expect(updatedContent).toContain("gitveil scan --staged --fail-on critical");
 
-    // 3. Uninstall hook
     const uninstallRes = await uninstallPreCommitHook(tempRepo);
     expect(uninstallRes.uninstalled).toBe(true);
   });
@@ -67,7 +61,6 @@ describe("Git Integration & Staged Scanning", () => {
   it("scans staged content from Git index rather than unstaged working tree changes", async () => {
     const filePath = path.join(tempRepo, "api.ts");
 
-    // Write sensitive fake key and stage it in Git index
     await fs.writeFile(
       filePath,
       `const key = "ghp_111122223333444455556666777788889999";\n`,
@@ -75,17 +68,14 @@ describe("Git Integration & Staged Scanning", () => {
     );
     await execFileAsync("git", ["add", "api.ts"], { cwd: tempRepo });
 
-    // NOW overwrite the file in working tree with a CLEAN version (NOT staged)
     await fs.writeFile(filePath, `const key = "CLEAN_VALUE";\n`, "utf8");
 
     const scanner = new GitveilScanner();
 
-    // Scanning --staged must still catch the staged key from git index!
     const stagedResult = await scanner.scan({ targetPath: tempRepo, staged: true });
     expect(stagedResult.report.findings.length).toBe(1);
     expect(stagedResult.report.findings[0].ruleId).toBe("github-token");
 
-    // Non-staged scan inspects working tree file, which is currently clean
     const workingTreeResult = await scanner.scan({ targetPath: tempRepo, staged: false });
     expect(workingTreeResult.report.findings.length).toBe(0);
   });
